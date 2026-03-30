@@ -1,2 +1,9 @@
+#venv
+.venv/
+
+#pycache
+__pycache__/
+
 #Data Folder
-/data/
+data/
+
