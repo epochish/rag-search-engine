@@ -1,4 +1,9 @@
 import argparse
+import json
+import string
+
+with open("data/stopwords.txt", "r") as f:
+    STOPWORDS = set(f.read().splitlines())
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Keyword Search CLI")
@@ -11,10 +16,43 @@ def main() -> None:
 
     match args.command:
         case "search":
-            # print the search query here
-            pass
+            print(f"Searching for: {args.query}")
+
+            # Load the dataset
+            with open("data/movies.json", "r") as f:
+                data = json.load(f)
+                movie_list = data["movies"]
+
+
+            # Perform the search
+
+            query_tokens = preprocess_text(args.query)
+            results = [movie for movie in movie_list if any(token in preprocess_text(movie["title"]) for token in query_tokens)]
+
+            # Print the results
+            for index, movie in enumerate(results[:5]):
+                print(f"{index + 1}. {movie['title']}")
+            
         case _:
             parser.print_help()
+
+def preprocess_text(text:str) -> list[str]:
+
+    #Lowercase Handling
+    text = text.lower()
+
+    #Remove Punctuation
+    text = text.translate(str.maketrans("", "", string.punctuation))
+
+    #Tokenization
+    tokens = text.split()
+
+    #Remove Stopwords
+    tokens = [token for token in tokens if token not in STOPWORDS]
+    
+
+    return tokens
+
 
 if __name__ == "__main__":
     main()
