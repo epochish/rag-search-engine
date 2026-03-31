@@ -1,6 +1,10 @@
 import argparse
 import json
 import string
+from nltk.stem import PorterStemmer
+
+
+STEMMER = PorterStemmer()
 
 with open("data/stopwords.txt", "r") as f:
     STOPWORDS = set(f.read().splitlines())
@@ -27,7 +31,7 @@ def main() -> None:
             # Perform the search
 
             query_tokens = preprocess_text(args.query)
-            results = [movie for movie in movie_list if any(token in preprocess_text(movie["title"]) for token in query_tokens)]
+            results = [movie for movie in movie_list if any(token in " ".join(preprocess_text(movie["title"])) for token in query_tokens)]
 
             # Print the results
             for index, movie in enumerate(results[:5]):
@@ -49,7 +53,10 @@ def preprocess_text(text:str) -> list[str]:
 
     #Remove Stopwords
     tokens = [token for token in tokens if token not in STOPWORDS]
-    
+
+    #Stemming
+    tokens = [STEMMER.stem(token) for token in tokens]
+
 
     return tokens
 
